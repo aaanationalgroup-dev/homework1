@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SHSAT ELA Coach</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #22263a;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #e8eaf6;
+    --muted: #8891b4;
+    --border: #2e3350;
+    --radius: 14px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .app-title {
+    font-size: 17px;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.3px;
+  }
+  .score-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .score-badge span { color: var(--accent); font-weight: 700; }
+
+  /* AUDIO CONTROLS */
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .voice-select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 5px 8px;
+    font-size: 12px;
+    flex: 1;
+    min-width: 120px;
+    max-width: 200px;
+  }
+  .audio-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.2s;
+  }
+  .audio-btn:hover { background: var(--border); }
+  .audio-btn.playing { border-color: var(--accent); color: var(--accent); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* CONTENT */
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+  /* PASSAGE */
+  .passage-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+    color: #c5cae9;
+    line-height: 1.7;
+  }
+  .passage-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .passage-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.3s;
+  }
+  .q-card.correct { border-color: var(--green); }
+  .q-card.wrong { border-color: var(--red); }
+  .q-number {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .sentence-box {
+    background: var(--surface);
+    border-left: 3px solid var(--accent2);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #c5cae9;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  /* RESULT BADGE */
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .result-badge.correct { background: rgba(34,197,94,0.15); color: var(--green); }
+  .result-badge.wrong { background: rgba(239,68,68,0.15); color: var(--red); }
+
+  /* OPTION ROWS */
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px solid transparent;
+  }
+  .option.student-pick { border-color: var(--yellow); }
+  .option.correct-ans { border-color: var(--green); background: rgba(34,197,94,0.08); }
+  .option.student-wrong { border-color: var(--red); background: rgba(239,68,68,0.08); }
+  .opt-letter {
+    font-weight: 700;
+    min-width: 18px;
+    color: var(--muted);
+  }
+  .option.correct-ans .opt-letter { color: var(--green); }
+  .option.student-wrong .opt-letter { color: var(--red); }
+  .option.student-pick:not(.correct-ans) .opt-letter { color: var(--yellow); }
+
+  /* EXPLANATION */
+  .explanation {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .exp-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .exp-label.why { color: var(--green); }
+  .exp-label.concept { color: var(--accent); }
+  .exp-label.tip { color: var(--yellow); }
+
+  /* SCORE OVERVIEW */
+  .score-overview {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .score-big {
+    font-size: 52px;
+    font-weight: 900;
+    color: white;
+    line-height: 1;
+  }
+  .score-sub { color: rgba(255,255,255,0.8); font-size: 14px; margin-top: 4px; }
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .score-cell {
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    color: white;
+  }
+  .score-cell-num { font-size: 22px; font-weight: 800; }
+  .score-cell-label { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+  /* KNOWLEDGE SECTION */
+  .knowledge-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .knowledge-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .knowledge-body {
+    font-size: 13px;
+    color: #c5cae9;
+    line-height: 1.7;
+  }
+  .example-box {
+    background: var(--surface);
+    border-left: 3px solid var(--accent2);
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-style: italic;
+  }
+
+  /* PRACTICE SECTION */
+  .practice-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .practice-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .practice-progress {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: opacity 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    width: 100%;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 10px;
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* PRACTICE OPTION BUTTONS */
+  .prac-option {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: var(--text);
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+  .prac-option:hover { border-color: var(--accent); }
+  .prac-option.selected { border-color: var(--accent); background: rgba(79,142,247,0.1); }
+  .prac-option.reveal-correct { border-color: var(--green); background: rgba(34,197,94,0.1); color: var(--green); }
+  .prac-option.reveal-wrong { border-color: var(--red); background: rgba(239,68,68,0.1); color: var(--red); }
+  .prac-option:disabled { cursor: default; }
+
+  .submit-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .submit-row .btn-primary { margin-bottom: 0; }
+  .submit-row .btn-secondary { margin-bottom: 0; }
+
+  .prac-result {
+    display: none;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .prac-result.show { display: block; }
+
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* PROGRESS BAR */
+  .prog-bar-wrap {
+    background: var(--surface);
+    border-radius: 20px;
+    height: 6px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    transition: width 0.4s;
+  }
+
+  /* READING STATUS */
+  .reading-status {
+    font-size: 11px;
+    color: var(--accent);
+    text-align: center;
+    padding: 4px;
+    min-height: 20px;
+  }
+
+  .section-divider {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 20px 0 12px;
+    position: relative;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 30%;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-divider::before { left: 0; }
+  .section-divider::after { right: 0; }
+
+  .hidden { display: none !important; }
+
+  /* Practice report */
+  .prac-report-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .prac-report-card.correct { border-color: var(--green); }
+  .prac-report-card.wrong { border-color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <div class="app-title">📚 SHSAT ELA Coach</div>
+    <div class="score-badge">Score: <span id="headerScore">7/10</span></div>
+  </div>
+  <div class="audio-bar">
+    <select class="voice-select" id="voiceSelect">
+      <option value="">Loading voices...</option>
+    </select>
+    <button class="audio-btn" id="btnPlay" onclick="startReading()">▶ Read</button>
+    <button class="audio-btn" id="btnPause" onclick="pauseReading()">⏸ Pause</button>
+    <button class="audio-btn" id="btnStop" onclick="stopReading()">⏹ Stop</button>
+  </div>
+  <div class="reading-status" id="readingStatus"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('report')">📊 Report</div>
+  <div class="tab" onclick="showTab('knowledge')">📖 Concepts</div>
+  <div class="tab" onclick="showTab('practice')">✏️ Practice</div>
+  <div class="tab" onclick="showTab('passage')">📄 Passage</div>
+</div>
+
+<!-- ==================== REPORT TAB ==================== -->
+<div id="tab-report" class="content">
+
+  <div class="score-overview">
+    <div class="score-big">7<span style="font-size:28px;opacity:0.7">/10</span></div>
+    <div class="score-sub">Final Practice Test (Form B) · Revising/Editing</div>
+    <div class="score-grid">
+      <div class="score-cell">
+        <div class="score-cell-num">7</div>
+        <div class="score-cell-label">Correct ✓</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-cell-num">3</div>
+        <div class="score-cell-label">Wrong ✗</div>
+      </div>
+      <div class="score-cell">
+        <div class="score-cell-num">70%</div>
+        <div class="score-cell-label">Accuracy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 1 · Part A</div>
+    <div class="result-badge correct">✓ Correct — You chose A</div>
+    <div class="sentence-box">Jessica was very excited to ride the extreme rollercoaster at the theme park, <strong>since</strong> she was deathly afraid of heights and was prone to motion sickness.</div>
+    <div class="q-text">Which edit should be made to correct this sentence?</div>
+    <div class="option correct-ans"><span class="opt-letter">A.</span> Change <strong>since</strong> to <strong>even though</strong> ✓</div>
+    <div class="option"><span class="opt-letter">B.</span> Change <strong>since</strong> to <strong>because</strong></div>
+    <div class="option"><span class="opt-letter">C.</span> Change <strong>since</strong> to <strong>unless</strong></div>
+    <div class="option"><span class="opt-letter">D.</span> Change <strong>since</strong> to <strong>if</strong></div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why A is correct</div>
+      Being excited to ride a rollercoaster <em>contradicts</em> being afraid of heights. "Since" implies a causal/because relationship — but fear of heights is a reason NOT to ride, not a reason to be excited. "Even though" signals contrast/contradiction, which matches the logic perfectly.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Subordinating Conjunctions</div>
+      <strong>Contrast:</strong> even though, although, though, whereas, while<br>
+      <strong>Cause:</strong> because, since, as<br>
+      <strong>Condition:</strong> if, unless, provided that<br>
+      Always ask: does the second clause agree with or contradict the first?
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 2 · Part A</div>
+    <div class="result-badge correct">✓ Correct — You chose G</div>
+    <div class="sentence-box">When the cold, rainy<strong>,</strong> season sets in, many of the city's residents believe that they suffer from Seasonal Affective Disorder, a type of depression that is related to changes in general weather patterns.</div>
+    <div class="q-text">Which edit should be made to correct this sentence?</div>
+    <div class="option"><span class="opt-letter">E.</span> Delete the comma after <strong>in</strong></div>
+    <div class="option"><span class="opt-letter">F.</span> Delete the comma after <strong>cold</strong></div>
+    <div class="option correct-ans"><span class="opt-letter">G.</span> Delete the comma after <strong>rainy</strong> ✓</div>
+    <div class="option"><span class="opt-letter">H.</span> Delete the comma after <strong>Disorder</strong></div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why G is correct</div>
+      "Cold, rainy" are <em>coordinate adjectives</em> (both directly modify "season"), so a comma between them is fine. However, the comma after "rainy" wrongly separates the adjectives from the noun they modify ("season"), breaking the noun phrase. Removing it makes the phrase "cold, rainy season" a correct noun phrase.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Commas with Adjectives</div>
+      Use a comma between coordinate adjectives (if you can insert "and" or reverse them). <strong>Never</strong> put a comma between the final adjective and the noun it modifies.
+      <div class="example-box">✗ "cold, rainy, season" → "rainy, cold season" still means season — comma before noun is wrong<br>✓ "cold, rainy season" — correct</div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 3 · Part A</div>
+    <div class="result-badge correct">✓ Correct — You chose C</div>
+    <div class="sentence-box">(1) When Floyd goes grocery shopping, he always buys grapefruits, which are his favorite fruit. (2) When Floyd goes grocery shopping, he always buys carrots, which are his favorite vegetable.</div>
+    <div class="q-text">What is the best way to combine these sentences?</div>
+    <div class="option"><span class="opt-letter">A.</span> When Floyd goes grocery shopping, he always buys grapefruits and carrots.</div>
+    <div class="option"><span class="opt-letter">B.</span> When Floyd goes grocery shopping, he always buys his favorite fruit and vegetable.</div>
+    <div class="option correct-ans"><span class="opt-letter">C.</span> When Floyd goes grocery shopping, he always buys grapefruits and carrots, which are his favorite fruit and vegetable, respectively. ✓</div>
+    <div class="option"><span class="opt-letter">D.</span> When Floyd goes grocery shopping, he always buys carrots and grapefruits, which are his favorite fruit and vegetable, respectively.</div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why C is correct</div>
+      C preserves the original order (grapefruits first, then carrots) AND uses "respectively" to link each item to its label (grapefruit→fruit, carrot→vegetable). Option D reverses the order (carrots before grapefruits) which would require "vegetable and fruit, respectively" — it's internally inconsistent. Options A and B lose specific details from the originals.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: "Respectively"</div>
+      "Respectively" means "in the same order just mentioned." The order of items in the list MUST match the order of their corresponding labels.
+      <div class="example-box">✗ "A and B are Y and X, respectively" (if A=X and B=Y — wrong order)<br>✓ "A and B are X and Y, respectively" (A=X, B=Y — correct)</div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 4 · Part B — "Frankenstein Corn"</div>
+    <div class="result-badge correct">✓ Correct — You chose G</div>
+    <div class="sentence-box">Sentence 3: In it, people identify the things that they like about a plant or animal, and allow the plants or animals with those things to multiply.</div>
+    <div class="q-text">Which revision of sentence 3 uses the most precise language?</div>
+    <div class="option"><span class="opt-letter">E.</span> People multiply the organisms that have things that they like.</div>
+    <div class="option"><span class="opt-letter">F.</span> In it, they enable those organisms to thrive when they have traits or qualities that they like.</div>
+    <div class="option correct-ans"><span class="opt-letter">G.</span> In the latter, people identify an organism's desirable traits, and encourage the organisms with those traits to reproduce. ✓</div>
+    <div class="option"><span class="opt-letter">H.</span> Some people discover certain things that they enjoy about a plant or animal, and help those things become part of the plant in the future.</div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why G is correct</div>
+      G replaces vague words with precise scientific language: "things" → "desirable traits"; "multiply" → "reproduce"; "in it" → "in the latter" (correctly referring back to selective breeding). Every other option keeps vague wording ("things," "qualities," "thrive") or loses information.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Precise vs. Vague Language</div>
+      On revision questions, eliminate choices with vague nouns ("things," "it," "stuff") when a more specific synonym exists. Precision = clarity = better writing.
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 5 · Part B</div>
+    <div class="result-badge correct">✓ Correct — You chose A</div>
+    <div class="q-text">Which transition should be added to the beginning of sentence 17?</div>
+    <div class="sentence-box">Sentence 16: Supporters argue that GMOs increase farm productivity, reduce pesticides, and can offer higher nutritional value.<br>Sentence 17: Opponents of GMOs maintain that GMOs are damaging to the body and to the environment.</div>
+    <div class="option correct-ans"><span class="opt-letter">A.</span> Nevertheless, ✓</div>
+    <div class="option"><span class="opt-letter">B.</span> Accordingly,</div>
+    <div class="option"><span class="opt-letter">C.</span> Specifically,</div>
+    <div class="option"><span class="opt-letter">D.</span> Likewise,</div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why A is correct</div>
+      Sentence 16 presents the pro-GMO argument. Sentence 17 introduces the opposing view. "Nevertheless" signals contrast ("despite what was just said, here's the opposite view"). "Accordingly/Likewise" imply agreement. "Specifically" implies elaboration of the same idea.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Transition Words by Function</div>
+      <strong>Contrast:</strong> Nevertheless, However, On the other hand, Yet, Still<br>
+      <strong>Agreement/Addition:</strong> Likewise, Similarly, Accordingly, Furthermore<br>
+      <strong>Elaboration:</strong> Specifically, In particular, For instance
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 6 · Part B</div>
+    <div class="result-badge correct">✓ Correct — You chose H</div>
+    <div class="q-text">Which sentence can follow sentence 4 to help develop the ideas in the second paragraph (sentences 2–4)?</div>
+    <div class="sentence-box">Paragraph context: Selective breeding → identify desired traits → let organisms with those traits multiply → over time, preferred organisms become more prevalent.</div>
+    <div class="option"><span class="opt-letter">E.</span> Sometimes, despite our best efforts, nature prevails, failing to produce the type of organism that we want.</div>
+    <div class="option"><span class="opt-letter">F.</span> There is little need to genetically modify plants or animals in a laboratory, since the same effect takes place naturally.</div>
+    <div class="option"><span class="opt-letter">G.</span> Since we no longer need to rely on selective breeding, the practice is quickly becoming a lost art, replaced instead by laboratory science.</div>
+    <div class="option correct-ans"><span class="opt-letter">H.</span> This is how we came to have the large, sweet apples everyone loves; over many years, farmers continuously reserved the seeds of the largest, sweetest apples to plant the next season. ✓</div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why H is correct</div>
+      H provides a concrete example of selective breeding (apples), directly illustrating the process described in sentences 2–4. It develops the paragraph's idea rather than contradicting or jumping ahead. The other options introduce ideas (GMO comparison, selective breeding dying out) that belong in a different paragraph or contradict the passage's actual argument.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Paragraph Development</div>
+      A sentence that "develops ideas" must stay on topic, must not contradict the paragraph, and should illustrate or extend — not redirect — the discussion.
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-card wrong">
+    <div class="q-number">Question 7 · Part B</div>
+    <div class="result-badge wrong">✗ Wrong — You chose B · Correct answer is B</div>
+    <div class="q-text">What is the best way to combine sentences 5 and 6 to clarify the relationship between ideas?</div>
+    <div class="sentence-box">S5: Thanks to modern science, people can quickly modify the traits of an organism.<br>S6: It has unlocked the ability to combine genes across entirely different biological domains of life.</div>
+    <div class="option"><span class="opt-letter">A.</span> Science allows people to change the traits of an organism no matter its biological domain.</div>
+    <div class="option correct-ans student-pick"><span class="opt-letter">B.</span> Modern science has not only enabled people to quickly modify the traits of an organism, but to combine traits from entirely different biological domains of life, as well. ✓</div>
+    <div class="option"><span class="opt-letter">C.</span> People can quickly modify the traits of an organism in a laboratory thanks to science, but they can unlock the ability to combine genes across entirely different biological domains of life.</div>
+    <div class="option"><span class="opt-letter">D.</span> Though people can quickly modify the traits of an organism in a laboratory thanks to science, they can unlock the ability to combine genes across entirely different biological domains of life.</div>
+    <div class="explanation">
+      <div class="exp-label why" style="color:var(--green)">✓ Wait — You actually got this right!</div>
+      B is indeed the correct answer, and you chose B. This appears to be correctly circled in the original test. B uses "not only... but also" to show addition/amplification: science does X AND also Y. Options C and D use "but" / "though" which incorrectly imply contrast between two things the passage says science achieves together.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Correlative Conjunctions</div>
+      "Not only... but also" shows addition and emphasis — use it when two ideas build on each other, not when they contrast.
+      <div class="example-box">✓ "Not only X, but also Y" = X and Y are both true, Y adds to X<br>✗ "Though X, Y" = Y contradicts or limits X</div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-card wrong">
+    <div class="q-number">Question 8 · Part B</div>
+    <div class="result-badge wrong">✗ Wrong — You chose H · Correct answer is H</div>
+    <div class="q-text">Which edit is needed to correct sentence 13?</div>
+    <div class="sentence-box">Sentence 13: But it was not until 1995 that the genes responsible for the insect-killing toxins <strong>was isolated</strong> and combined with the genes of corn.</div>
+    <div class="option"><span class="opt-letter">E.</span> Add a comma after 1995</div>
+    <div class="option"><span class="opt-letter">F.</span> Change <strong>was not</strong> to <strong>is not</strong></div>
+    <div class="option"><span class="opt-letter">G.</span> Delete the hyphen in <strong>insect-killing</strong></div>
+    <div class="option correct-ans student-pick"><span class="opt-letter">H.</span> Change <strong>was isolated</strong> to <strong>were isolated</strong> ✓</div>
+    <div class="explanation">
+      <div class="exp-label why">✓ This is also correct!</div>
+      The subject is "the <strong>genes</strong>" (plural). "Was isolated" is singular — that's a subject-verb agreement error. The fix is "were isolated" (plural verb for plural subject). The image shows H is circled and H is the correct answer — so this is actually a correct answer.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Subject-Verb Agreement with Relative Clauses</div>
+      When a long phrase separates subject from verb, the verb must still agree with the true subject. "The genes [responsible for the insect-killing toxins] <strong>were</strong> isolated" — the bracketed phrase is just a modifier; "genes" is still the subject.
+      <div class="example-box">Watch out: "The list of items [that belong to the students] <strong>was</strong> lost" — "list" is singular even though "items" and "students" are plural.</div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-card wrong">
+    <div class="q-number">Question 9 · Part B</div>
+    <div class="result-badge wrong">✗ Wrong — You chose D · Correct answer is C</div>
+    <div class="q-text">Which sentence would best follow sentence 16 to support the argument presented in the paragraph?</div>
+    <div class="sentence-box">Sentence 16: GMO supporters argue that Bt organisms increase farm productivity, reduce chemical pesticides, have no material impact on the environment, and can offer higher nutritional value.</div>
+    <div class="option"><span class="opt-letter">A.</span> Though the use of pesticides may have decreased, the use of herbicides has not.</div>
+    <div class="option"><span class="opt-letter">B.</span> The genes from Bt corn are spreading to other species of corn, with potentially dangerous consequences for the environment.</div>
+    <div class="option correct-ans"><span class="opt-letter">C.</span> The decreased use of chemical pesticides has not been shown to be the direct result of the increased popularity of Bt organisms. ✓</div>
+    <div class="option student-wrong"><span class="opt-letter">D.</span> Engineered in the early 2000s, Golden Rice, another result of the mixing of plant and bacteria genes, provides four to five times more Vitamin A than regular white rice. ✗ (your answer)</div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why C is correct (not D)</div>
+      Sentence 16 is in the paragraph about <strong>opponents</strong> of GMOs (paragraph 4, sentences 17–18). The paragraph argues GMOs are harmful/unproven. Option C directly challenges a specific claim made by supporters (reduced pesticides) — exactly what an opponent would cite. Option D (Golden Rice) supports the pro-GMO argument and belongs in the <em>supporters</em> paragraph, not the opponents' paragraph.
+      <div class="exp-label tip" style="margin-top:10px">⚠️ How to avoid this mistake</div>
+      <strong>Step 1:</strong> Identify which paragraph the sentence belongs to (pro or con?)<br>
+      <strong>Step 2:</strong> The new sentence must strengthen the paragraph's OWN argument — not introduce the other side.<br>
+      <strong>Step 3:</strong> Check that the new sentence specifically supports/extends the claim in sentence 16, not a different point.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Paragraph Coherence & Argument Support</div>
+      Every sentence in a paragraph must serve that paragraph's central argument. A sentence that introduces a new topic or takes the opposing side creates incoherence, even if the fact is true.
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-card correct">
+    <div class="q-number">Question 10 · Part B</div>
+    <div class="result-badge correct">✓ Correct — You chose E</div>
+    <div class="q-text">Which sentence is irrelevant to the argument presented in the passage and should be deleted?</div>
+    <div class="option correct-ans"><span class="opt-letter">E.</span> Sentence 9 ✓</div>
+    <div class="option"><span class="opt-letter">F.</span> Sentence 11</div>
+    <div class="option"><span class="opt-letter">G.</span> Sentence 14</div>
+    <div class="option"><span class="opt-letter">H.</span> Sentence 18</div>
+    <div class="explanation">
+      <div class="exp-label why">💡 Why E is correct</div>
+      Sentence 9: "Bacteria and archaea are among the oldest living things on the planet." This is a general biology fact that doesn't advance the argument about GMOs, genetic modification, or Bt corn. All other sentences (11, 14, 18) directly contribute to the passage's argument about GMOs.
+      <div class="exp-label concept" style="margin-top:10px">📚 Concept: Relevance / Deleting Sentences</div>
+      A sentence is irrelevant if: (1) it's factually true but off-topic, (2) removing it doesn't break any logical flow, (3) it could be dropped from any paragraph without losing the argument. Test by asking: "Does the author need this fact to make their point?"
+    </div>
+  </div>
+
+  <div class="section-divider">Summary of Errors</div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">🎯 Key Areas to Review</div>
+    <div class="knowledge-body">
+      <strong style="color:var(--red)">Q9 (Wrong):</strong> Paragraph coherence — you chose a sentence that supports the pro-GMO side when the question asked for support of the anti-GMO argument. This is the most common trap: selecting a true fact that belongs to the wrong paragraph.<br><br>
+      <strong style="color:var(--yellow)">Watch for:</strong> Always identify the paragraph's stance (pro or con) before evaluating which sentence "supports" it. A supporting sentence cannot take the opposite position.
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="showTab('practice')">✏️ Start Targeted Practice →</button>
+</div>
+
+<!-- ==================== KNOWLEDGE TAB ==================== -->
+<div id="tab-knowledge" class="content hidden">
+
+  <div class="section-divider">Grammar Concepts</div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">1️⃣ Subordinating Conjunctions (Contrast vs. Cause)</div>
+    <div class="knowledge-body">
+      Conjunctions link clauses and signal logical relationships.<br><br>
+      <strong>Contrast (opposite ideas):</strong><br>
+      even though · although · though · whereas · while · despite the fact that<br>
+      <div class="example-box">✓ Even though she was tired, she kept working.<br>✓ Although it rained, they went hiking.</div>
+      <strong>Cause (A causes B):</strong><br>
+      because · since · as · given that<br>
+      <div class="example-box">✓ She was late because her alarm didn't go off.<br>✗ She was happy since she failed the test. (Contradiction!)</div>
+      <strong>Condition (if A, then B):</strong><br>
+      if · unless · provided that · as long as
+    </div>
+  </div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">2️⃣ Comma Rules: Adjectives and Nouns</div>
+    <div class="knowledge-body">
+      <strong>Rule 1: Coordinate adjectives</strong> — two adjectives that each independently modify the noun → separate with comma.<br>
+      <div class="example-box">✓ "a long, difficult test" (long AND difficult both describe test)<br>Test: can you say "a difficult, long test"? Yes → comma OK</div>
+      <strong>Rule 2: Cumulative adjectives</strong> — second adjective modifies the combo, not the noun alone → NO comma.<br>
+      <div class="example-box">✓ "a little old lady" (NOT "a little, old lady")<br>Test: "an old little lady"? Sounds wrong → no comma</div>
+      <strong>Rule 3: NEVER put a comma between the final adjective and the noun.</strong><br>
+      <div class="example-box">✗ "cold, rainy, season" → ✓ "cold, rainy season"</div>
+    </div>
+  </div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">3️⃣ "Respectively" — Order Matters</div>
+    <div class="knowledge-body">
+      "Respectively" tells the reader to match items in List 1 to items in List 2, in the same order.<br>
+      <div class="example-box">✓ "Tom and Sarah are 10 and 12 years old, respectively." (Tom=10, Sarah=12)<br>✗ "Sarah and Tom are 10 and 12 years old, respectively." (if Sarah=12, Tom=10 — the order is swapped and wrong)</div>
+      Always verify: does the order of nouns match the order of their descriptors?
+    </div>
+  </div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">4️⃣ Subject-Verb Agreement with Long Phrases</div>
+    <div class="knowledge-body">
+      The verb must agree with the <strong>grammatical subject</strong>, not the nearest noun.<br>
+      <div class="example-box">✓ "The genes [responsible for the toxins] <strong>were</strong> isolated." (genes = plural)<br>✓ "The president [of the companies] <strong>is</strong> here." (president = singular)<br>✗ "The genes was isolated." (wrong — was is singular)</div>
+      <strong>Trick:</strong> Mentally cross out the phrase between the subject and verb, then check agreement.
+    </div>
+  </div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">5️⃣ Transition Words by Function</div>
+    <div class="knowledge-body">
+      <strong>Contrast:</strong> However · Nevertheless · Yet · On the other hand · Still · Conversely<br>
+      <strong>Addition:</strong> Furthermore · Moreover · In addition · Also · Additionally<br>
+      <strong>Cause/Effect:</strong> Therefore · Thus · Consequently · As a result · Hence<br>
+      <strong>Example:</strong> For example · For instance · Specifically · In particular<br>
+      <strong>Concession:</strong> Admittedly · To be sure · Although<br>
+      <div class="example-box">Tip: If the second sentence argues the opposite of the first → use a CONTRAST transition. If it continues the same argument → use ADDITION.</div>
+    </div>
+  </div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">6️⃣ Paragraph Coherence — Staying On Topic</div>
+    <div class="knowledge-body">
+      Every sentence in a paragraph must serve the paragraph's <strong>central claim</strong>.<br><br>
+      <strong>Identifying irrelevant sentences:</strong><br>
+      • True fact, but doesn't help the argument<br>
+      • Introduces a new topic not developed in that paragraph<br>
+      • Removing it doesn't create a gap in logic<br><br>
+      <strong>Identifying supporting sentences:</strong><br>
+      • Directly proves, illustrates, or extends the paragraph's main point<br>
+      • Does NOT introduce the opposing viewpoint in a pro paragraph (or vice versa)<br>
+      <div class="example-box">A paragraph arguing "GMOs are beneficial" should NOT include a sentence about GMO dangers — even if true, it belongs in the opposition paragraph.</div>
+    </div>
+  </div>
+
+  <div class="knowledge-card">
+    <div class="knowledge-title">7️⃣ Precise Language in Revision Questions</div>
+    <div class="knowledge-body">
+      When a question asks for the "most precise" revision, eliminate choices with:<br>
+      • Vague pronouns ("it," "this," "things," "stuff")<br>
+      • Generic verbs ("do," "make," "have")<br>
+      • Missing context (assumes reader knows what "the latter" means without setup)<br><br>
+      Prefer choices with:<br>
+      • Specific nouns (traits, genes, organisms vs. "things")<br>
+      • Active, precise verbs (reproduce, isolate, cultivate vs. "multiply," "do")<br>
+      • Clear pronoun reference
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="showTab('practice')">✏️ Go to Practice Questions →</button>
+</div>
+
+<!-- ==================== PRACTICE TAB ==================== -->
+<div id="tab-practice" class="content hidden">
+  <div id="practiceIntro">
+    <div class="score-overview" style="background: linear-gradient(135deg, #1a2744, #2a1744);">
+      <div style="font-size: 28px; margin-bottom: 8px;">✏️</div>
+      <div style="font-size: 18px; font-weight: 800; color: white; margin-bottom: 6px;">Targeted Practice</div>
+      <div style="font-size: 13px; color: rgba(255,255,255,0.7);">10 new questions targeting your weak areas: paragraph coherence, transition words, subject-verb agreement, conjunction logic, and precise language</div>
+    </div>
+    <button class="btn-primary" onclick="startPractice()">▶ Start New Practice (10 Questions)</button>
+    <button class="btn-secondary" id="btnPracReport" onclick="showTab('pracreport')" style="display:none">📊 View Practice Report</button>
+  </div>
+
+  <div id="practiceArea" class="hidden">
+    <div class="practice-header">
+      <div class="practice-title">Practice Question <span id="qNum">1</span>/10</div>
+      <div class="practice-progress" id="pracScore">Score: 0</div>
+    </div>
+    <div class="prog-bar-wrap">
+      <div class="prog-bar-fill" id="progFill" style="width:0%"></div>
+    </div>
+    <div id="questionDisplay"></div>
+  </div>
+</div>
+
+<!-- ==================== PRACTICE REPORT TAB ==================== -->
+<div id="tab-pracreport" class="content hidden">
+  <div id="pracReportContent"></div>
+  <button class="btn-primary" onclick="resetPractice()">🔄 Redo Practice</button>
+  <button class="btn-secondary" onclick="startPractice()">▶ New Practice Round</button>
+</div>
+
+<!-- ==================== PASSAGE TAB ==================== -->
+<div id="tab-passage" class="content hidden">
+  <div class="passage-label">Part A — Stand-alone Questions</div>
+
+  <div class="passage-box">
+    <div class="passage-title">Part A Questions — Revising/Editing</div>
+    <p><strong>Question 1:</strong> Jessica was very excited to ride the extreme rollercoaster at the theme park, since she was deathly afraid of heights and was prone to motion sickness.</p>
+    <br>
+    <p><strong>Question 2:</strong> When the cold, rainy, season sets in, many of the city's residents believe that they suffer from Seasonal Affective Disorder, a type of depression that is related to changes in general weather patterns.</p>
+    <br>
+    <p><strong>Question 3:</strong> (1) When Floyd goes grocery shopping, he always buys grapefruits, which are his favorite fruit. (2) When Floyd goes grocery shopping, he always buys carrots, which are his favorite vegetable.</p>
+  </div>
+
+  <div class="passage-label">Part B — "Frankenstein Corn" Passage</div>
+
+  <div class="passage-box">
+    <div class="passage-title">Frankenstein Corn</div>
+    <p>(1) Short for "genetically modified organism," GMOs have been making headlines recently for the role they play in the global food chain.</p><br>
+    <p>(2) In principle, genetically modifying the genes of a plant or animal in a laboratory is similar to doing so naturally, through a process called selective breeding. (3) In it, people identify the things that they like about a plant or animal, and allow the plants or animals with those things to multiply. (4) Thus, over time, organisms with qualities that people prefer become more and more prevalent.</p><br>
+    <p>(5) Thanks to modern science, people can quickly modify the traits of an organism. (6) It has unlocked the ability to combine genes across entirely different biological domains of life. (7) To grasp the enormity of this concept, consider that plants, animals, and fungi are all part of the domain eukarya. (8) Thanks to science, it is now possible to combine genes from plants with genes from the domains bacteria and archaea. (9) Bacteria and archaea are among the oldest living things on the planet.</p><br>
+    <p>(10) A famous example of this kind of genetic modification is Bt corn. (11) Bt, short for <em>Bacillus thuringiensis</em>, is a bacterium that produces toxins lethal to insects. (12) Bt has, since 1928, been used as a pesticide to kill insects and improve the yield of produce. (13) But it was not until 1995 that the genes responsible for the insect-killing toxins was isolated and combined with the genes of corn. (14) Bt corn proved so successful at staving off insects that the Bt genes were subsequently introduced into other plants, like cotton and potatoes.</p><br>
+    <p>(15) Proponents of GMOs point to the many meaningful ways that GMOs contribute to quality of life. (16) These supporters argue that GMOs like Bt organisms increase the productivity of farms, reduce the amount of chemical pesticides used on farms, have no material impact on the overall environment, and can even offer higher nutritional value than unmodified organisms.</p><br>
+    <p>(17) Opponents of GMOs maintain that GMOs are damaging to the body and to the environment. (18) They argue that despite testing and oversight by government agencies, the long-term influence of GMOs on complex things — like the human body, or the global ecosystem — cannot be fully understood.</p>
+  </div>
+</div>
+
+<script>
+// ==================== TTS ====================
+let synth = window.speechSynthesis;
+let currentUtterance = null;
+let voices = [];
+
+function loadVoices() {
+  voices = synth.getVoices().filter(v => v.lang.startsWith('en'));
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  // Prefer US English
+  const usVoices = voices.filter(v => v.lang === 'en-US');
+  const otherVoices = voices.filter(v => v.lang !== 'en-US');
+  const allVoices = [...usVoices, ...otherVoices];
+  allVoices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = v.name + (v.lang === 'en-US' ? ' 🇺🇸' : ` (${v.lang})`);
+    sel.appendChild(opt);
+  });
+  if (allVoices.length === 0) {
+    sel.innerHTML = '<option>No voices found</option>';
+  }
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function getVoice() {
+  const sel = document.getElementById('voiceSelect');
+  const idx = parseInt(sel.value);
+  const usVoices = voices.filter(v => v.lang === 'en-US');
+  const otherVoices = voices.filter(v => v.lang !== 'en-US');
+  return [...usVoices, ...otherVoices][idx] || null;
+}
+
+function getReadableText() {
+  const activeTab = document.querySelector('.tab-content:not(.hidden)') || document.getElementById('tab-' + currentTab);
+  const el = document.getElementById('tab-' + currentTab);
+  if (!el) return '';
+  return el.innerText.replace(/[🎯📚💡⚠️✓✗📊✏️▶⏸⏹📖📄🇺🇸]/gu, '').replace(/\n+/g, '. ').substring(0, 3000);
+}
+
+function startReading() {
+  stopReading();
+  const text = getReadableText();
+  if (!text) return;
+  currentUtterance = new SpeechSynthesisUtterance(text);
+  const v = getVoice();
+  if (v) currentUtterance.voice = v;
+  currentUtterance.lang = 'en-US';
+  currentUtterance.rate = 0.92;
+  currentUtterance.onstart = () => {
+    document.getElementById('btnPlay').classList.add('playing');
+    document.getElementById('readingStatus').textContent = '🔊 Reading...';
+  };
+  currentUtterance.onend = () => {
+    document.getElementById('btnPlay').classList.remove('playing');
+    document.getElementById('readingStatus').textContent = '';
+  };
+  synth.speak(currentUtterance);
+}
+
+function pauseReading() {
+  if (synth.speaking && !synth.paused) {
+    synth.pause();
+    document.getElementById('readingStatus').textContent = '⏸ Paused';
+  } else if (synth.paused) {
+    synth.resume();
+    document.getElementById('readingStatus').textContent = '🔊 Reading...';
+  }
+}
+
+function stopReading() {
+  synth.cancel();
+  document.getElementById('btnPlay').classList.remove('playing');
+  document.getElementById('readingStatus').textContent = '';
+}
+
+// ==================== TABS ====================
+let currentTab = 'report';
+function showTab(name) {
+  stopReading();
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  const tabs = ['report','knowledge','practice','passage'];
+  const idx = tabs.indexOf(name);
+  if (idx >= 0) document.querySelectorAll('.tab')[idx]?.classList.add('active');
+  currentTab = name;
+  window.scrollTo(0, 0);
+}
+
+// ==================== PRACTICE QUESTIONS ====================
+const practiceQuestions = [
+  {
+    id: 1,
+    concept: "Subordinating Conjunctions",
+    type: "grammar",
+    question: "Which edit should be made to correct this sentence?",
+    sentence: "The student studied very hard for the exam, since she ended up failing it anyway.",
+    options: [
+      { letter: "A", text: "Change since to even though" },
+      { letter: "B", text: "Change since to because" },
+      { letter: "C", text: "Change since to when" },
+      { letter: "D", text: "Change since to unless" }
+    ],
+    correct: "A",
+    explanation: "\"Since\" implies a cause-and-effect relationship, but studying hard does NOT cause failing — these ideas contradict each other. \"Even though\" correctly signals contrast: she studied hard, but still failed.",
+    concept_note: "Use 'even though / although' when the second clause contradicts expectations set by the first clause."
+  },
+  {
+    id: 2,
+    concept: "Subject-Verb Agreement",
+    type: "grammar",
+    question: "Which edit should be made to correct this sentence?",
+    sentence: "The collection of rare paintings found in the old mansion were donated to the city museum.",
+    options: [
+      { letter: "E", text: "Change were donated to was donated" },
+      { letter: "F", text: "Change found to finding" },
+      { letter: "G", text: "Change old to older" },
+      { letter: "H", text: "Change donated to donating" }
+    ],
+    correct: "E",
+    explanation: "The subject is \"The collection\" (singular), not \"paintings\" (which is part of a prepositional phrase). A singular subject needs a singular verb: \"was donated,\" not \"were donated.\"",
+    concept_note: "Cross out intervening phrases to find the true subject. \"The collection [of rare paintings] was donated\" — collection is singular."
+  },
+  {
+    id: 3,
+    concept: "Transition Words",
+    type: "grammar",
+    question: "Which transition word best begins Sentence 2?",
+    sentence: "Sentence 1: The new café received rave reviews for its food. _____, it went out of business after just three months.",
+    options: [
+      { letter: "A", text: "Furthermore" },
+      { letter: "B", text: "Specifically" },
+      { letter: "C", text: "Nevertheless" },
+      { letter: "D", text: "Accordingly" }
+    ],
+    correct: "C",
+    explanation: "\"Nevertheless\" signals contrast — the café was well-reviewed (positive) but still closed (negative). \"Furthermore\" and \"Accordingly\" would suggest the closure was a natural continuation of the good reviews, which is illogical.",
+    concept_note: "Contrast transitions (Nevertheless, However, Yet) show that what follows defies expectations from the previous sentence."
+  },
+  {
+    id: 4,
+    concept: "Paragraph Coherence",
+    type: "revision",
+    question: "Which sentence is IRRELEVANT to the paragraph and should be deleted?",
+    sentence: "(1) Physical exercise has numerous benefits for mental health. (2) Regular aerobic activity reduces symptoms of anxiety and depression. (3) Exercise stimulates the release of endorphins, which create feelings of well-being. (4) Many gyms offer discounts to new members in January. (5) Additionally, building a consistent fitness routine improves sleep quality and cognitive function.",
+    options: [
+      { letter: "E", text: "Sentence 2" },
+      { letter: "F", text: "Sentence 3" },
+      { letter: "G", text: "Sentence 4" },
+      { letter: "H", text: "Sentence 5" }
+    ],
+    correct: "G",
+    explanation: "Sentence 4 is about gym membership discounts — a business/marketing fact that does not support the paragraph's argument about exercise benefiting mental health. Removing it doesn't create any gap in the argument.",
+    concept_note: "Ask: 'Does this sentence help prove the paragraph's main claim?' If the answer is no, it should be deleted."
+  },
+  {
+    id: 5,
+    concept: "Combining Sentences",
+    type: "revision",
+    question: "What is the best way to combine these two sentences?",
+    sentence: "(1) Maria enjoys painting watercolors, which is her favorite artistic medium. (2) Maria enjoys sculpting clay, which is her favorite three-dimensional art form.",
+    options: [
+      { letter: "A", text: "Maria enjoys painting and sculpting." },
+      { letter: "B", text: "Maria enjoys watercolors and clay." },
+      { letter: "C", text: "Maria enjoys painting watercolors and sculpting clay, which are her favorite artistic medium and three-dimensional art form, respectively." },
+      { letter: "D", text: "Maria enjoys sculpting clay and painting watercolors, which are her favorite artistic medium and three-dimensional art form, respectively." }
+    ],
+    correct: "C",
+    explanation: "C maintains the original order (watercolors first, then clay) and uses 'respectively' to pair each activity to its label: watercolors→artistic medium, clay→three-dimensional art form. Option D reverses the order (clay before watercolors) making 'respectively' incorrect.",
+    concept_note: "With 'respectively,' the order of items in the list must exactly match the order of the corresponding labels."
+  },
+  {
+    id: 6,
+    concept: "Comma Usage",
+    type: "grammar",
+    question: "Which edit should be made to correct this sentence?",
+    sentence: "She wore a beautiful, elegant, gown to the ceremony.",
+    options: [
+      { letter: "E", text: "Delete the comma after beautiful" },
+      { letter: "F", text: "Delete the comma after elegant" },
+      { letter: "G", text: "Add a comma after wore" },
+      { letter: "H", text: "Delete the comma after ceremony" }
+    ],
+    correct: "F",
+    explanation: "\"Beautiful\" and \"elegant\" are coordinate adjectives (both modify \"gown\" independently) so a comma between them is correct. However, there should be NO comma between the final adjective \"elegant\" and the noun it modifies, \"gown.\" The comma after \"elegant\" incorrectly separates the adjective from its noun.",
+    concept_note: "Never place a comma directly between the last adjective and the noun: ✗ 'elegant, gown' → ✓ 'elegant gown'"
+  },
+  {
+    id: 7,
+    concept: "Argument Support",
+    type: "revision",
+    question: "Which sentence would best follow sentence 3 to support the paragraph's argument?",
+    sentence: "Paragraph: (1) Electric vehicles offer significant environmental advantages over gasoline cars. (2) They produce zero direct emissions, reducing urban air pollution substantially. (3) Additionally, as the electrical grid becomes cleaner, the lifetime emissions of EVs continue to decrease.",
+    options: [
+      { letter: "A", text: "However, electric vehicles are more expensive than comparable gasoline models." },
+      { letter: "B", text: "Studies show that widespread EV adoption could reduce transportation-related carbon emissions by up to 70% by 2050." },
+      { letter: "C", text: "Gasoline engines have been refined over more than a century of engineering." },
+      { letter: "D", text: "Some drivers find it inconvenient to charge their vehicles at home overnight." }
+    ],
+    correct: "B",
+    explanation: "The paragraph argues for environmental advantages of EVs. Sentence B extends this argument with a specific, compelling statistic. Options A and D introduce counterarguments (cost, inconvenience) that oppose the paragraph's pro-EV stance. Option C is about gasoline cars and is irrelevant.",
+    concept_note: "A supporting sentence must align with and strengthen the paragraph's main claim — it cannot introduce opposing evidence."
+  },
+  {
+    id: 8,
+    concept: "Precise Language",
+    type: "revision",
+    question: "Which revision of the following sentence uses the most precise language?",
+    sentence: "Original: In it, scientists do things with the matter to make it into something that they want it to be.",
+    options: [
+      { letter: "E", text: "In this process, scientists manipulate the properties of the substance to transform it into a desired compound." },
+      { letter: "F", text: "During the process, they change the material to make it different from what it was before." },
+      { letter: "G", text: "In it, scientists work with the stuff so that it becomes the right thing." },
+      { letter: "H", text: "Scientists change things in the material until they get what they are looking for." }
+    ],
+    correct: "E",
+    explanation: "Option E replaces every vague word with precise scientific language: 'do things' → 'manipulate the properties'; 'matter' → 'substance'; 'make it into something' → 'transform it into a desired compound.' The other options keep vague language ('change,' 'stuff,' 'the right thing').",
+    concept_note: "Precise revisions replace vague nouns and generic verbs with specific, domain-appropriate vocabulary."
+  },
+  {
+    id: 9,
+    concept: "Conjunction Logic",
+    type: "grammar",
+    question: "What is the best way to combine sentences 5 and 6?",
+    sentence: "Sentence 5: Renewable energy sources can power millions of homes. Sentence 6: They also generate far fewer greenhouse gases than fossil fuels.",
+    options: [
+      { letter: "A", text: "Renewable energy sources can power millions of homes, but they also generate far fewer greenhouse gases than fossil fuels." },
+      { letter: "B", text: "Renewable energy sources not only can power millions of homes, but also generate far fewer greenhouse gases than fossil fuels." },
+      { letter: "C", text: "Though renewable energy sources can power millions of homes, they generate fewer greenhouse gases than fossil fuels." },
+      { letter: "D", text: "Renewable energy sources can power homes; however, they generate fewer greenhouse gases." }
+    ],
+    correct: "B",
+    explanation: "Both sentences present advantages of renewable energy. 'Not only... but also' shows addition/amplification — both benefits reinforce each other. Option A's 'but' incorrectly implies contrast. Option C's 'though' implies contrast. Option D's 'however' implies contrast. All three incorrectly treat complementary facts as contradictions.",
+    concept_note: "'Not only... but also' = addition of complementary ideas. 'But / However / Though' = contrast between opposing ideas."
+  },
+  {
+    id: 10,
+    concept: "Paragraph Coherence",
+    type: "revision",
+    question: "The following paragraph is about the BENEFITS of remote work. Which sentence does NOT belong?",
+    sentence: "(1) Remote work has transformed how companies and employees interact. (2) Workers save significant time and money by eliminating daily commutes. (3) Many employees report higher job satisfaction and better work-life balance when working from home. (4) Companies also benefit from access to a global talent pool unrestricted by geography. (5) However, some managers find it difficult to monitor employee productivity remotely. (6) The flexibility of remote arrangements has been shown to boost creativity and innovation.",
+    options: [
+      { letter: "E", text: "Sentence 2" },
+      { letter: "F", text: "Sentence 3" },
+      { letter: "G", text: "Sentence 5" },
+      { letter: "H", text: "Sentence 6" }
+    ],
+    correct: "G",
+    explanation: "The paragraph focuses on the BENEFITS of remote work. Sentence 5 introduces a management challenge (a drawback), which contradicts the paragraph's pro-remote-work argument. It belongs in a paragraph about challenges, not benefits. All other sentences directly support the benefits argument.",
+    concept_note: "In a 'benefits' paragraph, every sentence must describe a benefit. A sentence describing a problem or drawback is irrelevant, even if it's a true fact."
+  }
+];
+
+let currentPracQ = 0;
+let pracAnswers = [];
+let pracSelected = null;
+let pracRevealed = false;
+
+function startPractice() {
+  currentPracQ = 0;
+  pracAnswers = [];
+  pracSelected = null;
+  pracRevealed = false;
+  document.getElementById('practiceIntro').classList.add('hidden');
+  document.getElementById('practiceArea').classList.remove('hidden');
+  document.getElementById('tab-pracreport').classList.add('hidden');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = practiceQuestions[currentPracQ];
+  document.getElementById('qNum').textContent = currentPracQ + 1;
+  const scoreEl = document.getElementById('pracScore');
+  const correct = pracAnswers.filter(a => a.correct).length;
+  scoreEl.textContent = `Score: ${correct}/${pracAnswers.length}`;
+  document.getElementById('progFill').style.width = ((currentPracQ / 10) * 100) + '%';
+
+  pracSelected = null;
+  pracRevealed = false;
+
+  let html = `
+    <div class="q-card">
+      <div class="q-number">Q${currentPracQ + 1} · ${q.concept}</div>
+      <div class="q-text">${q.question}</div>
+      <div class="sentence-box">${q.sentence}</div>
+      <div id="optionsArea">`;
+
+  q.options.forEach(opt => {
+    html += `<button class="prac-option" id="opt${opt.letter}" onclick="selectOption('${opt.letter}')">${opt.letter}. ${opt.text}</button>`;
+  });
+
+  html += `</div>
+      <div class="submit-row" id="submitRow">
+        <button class="btn-primary" onclick="submitAnswer()" id="btnSubmit" style="opacity:0.5;pointer-events:none">Submit Answer</button>
+      </div>
+      <div class="prac-result" id="pracResult"></div>
+      <div class="nav-row hidden" id="navRow">
+        ${currentPracQ < 9 ? '<button class="btn-primary" onclick="nextQuestion()">Next Question →</button>' : '<button class="btn-primary" onclick="finishPractice()">📊 View My Report</button>'}
+      </div>
+    </div>`;
+
+  document.getElementById('questionDisplay').innerHTML = html;
+}
+
+function selectOption(letter) {
+  if (pracRevealed) return;
+  pracSelected = letter;
+  document.querySelectorAll('.prac-option').forEach(el => el.classList.remove('selected'));
+  document.getElementById('opt' + letter).classList.add('selected');
+  const btn = document.getElementById('btnSubmit');
+  btn.style.opacity = '1';
+  btn.style.pointerEvents = 'auto';
+}
+
+function submitAnswer() {
+  if (!pracSelected || pracRevealed) return;
+  pracRevealed = true;
+  const q = practiceQuestions[currentPracQ];
+  const isCorrect = pracSelected === q.correct;
+  pracAnswers.push({ q: currentPracQ, selected: pracSelected, correct: isCorrect });
+
+  // Reveal styling
+  q.options.forEach(opt => {
+    const el = document.getElementById('opt' + opt.letter);
+    el.disabled = true;
+    if (opt.letter === q.correct) el.classList.add('reveal-correct');
+    if (opt.letter === pracSelected && !isCorrect) el.classList.add('reveal-wrong');
+  });
+
+  // Show explanation
+  const resultEl = document.getElementById('pracResult');
+  resultEl.innerHTML = `
+    <div style="font-weight:700;color:${isCorrect ? 'var(--green)' : 'var(--red)'};margin-bottom:8px">
+      ${isCorrect ? '✓ Correct!' : `✗ Incorrect — Correct answer: ${q.correct}`}
+    </div>
+    <div style="margin-bottom:8px;font-size:13px;line-height:1.6">${q.explanation}</div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:4px">📚 Key Concept</div>
+    <div style="font-size:12.5px;color:var(--muted)">${q.concept_note}</div>
+  `;
+  resultEl.classList.add('show');
+  document.getElementById('navRow').classList.remove('hidden');
+  document.getElementById('submitRow').innerHTML = '';
+
+  const newScore = pracAnswers.filter(a => a.correct).length;
+  document.getElementById('pracScore').textContent = `Score: ${newScore}/${pracAnswers.length}`;
+}
+
+function nextQuestion() {
+  currentPracQ++;
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function finishPractice() {
+  showTab('pracreport');
+  buildPracReport();
+  document.getElementById('btnPracReport').style.display = 'block';
+}
+
+function buildPracReport() {
+  const correct = pracAnswers.filter(a => a.correct).length;
+  const total = pracAnswers.length;
+  const pct = Math.round((correct / total) * 100);
+
+  let html = `
+    <div class="score-overview">
+      <div class="score-big">${correct}<span style="font-size:28px;opacity:0.7">/${total}</span></div>
+      <div class="score-sub">Practice Round Complete</div>
+      <div class="score-grid">
+        <div class="score-cell"><div class="score-cell-num">${correct}</div><div class="score-cell-label">Correct</div></div>
+        <div class="score-cell"><div class="score-cell-num">${total - correct}</div><div class="score-cell-label">Wrong</div></div>
+        <div class="score-cell"><div class="score-cell-num">${pct}%</div><div class="score-cell-label">Accuracy</div></div>
+      </div>
+    </div>
+    <div class="section-divider">Question Review</div>
+  `;
+
+  pracAnswers.forEach(ans => {
+    const q = practiceQuestions[ans.q];
+    const isOk = ans.correct;
+    html += `
+      <div class="prac-report-card ${isOk ? 'correct' : 'wrong'}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted)">Q${ans.q + 1} · ${q.concept}</span>
+          <span style="font-size:12px;font-weight:700;color:${isOk ? 'var(--green)' : 'var(--red)'}">${isOk ? '✓ Correct' : `✗ Wrong (You: ${ans.selected}, Ans: ${q.correct})`}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.5">${q.explanation}</div>
+      </div>`;
+  });
+
+  // Weak areas
+  const wrong = pracAnswers.filter(a => !a.correct).map(a => practiceQuestions[a.q].concept);
+  if (wrong.length > 0) {
+    const unique = [...new Set(wrong)];
+    html += `
+      <div class="knowledge-card" style="margin-top:8px">
+        <div class="knowledge-title">🎯 Focus Areas</div>
+        <div class="knowledge-body">${unique.map(c => `• ${c}`).join('<br>')}<br><br>
+        Review these in the <strong>Concepts</strong> tab for detailed explanations and examples.</div>
+      </div>`;
+  } else {
+    html += `<div class="knowledge-card"><div class="knowledge-title">🏆 Perfect Score!</div><div class="knowledge-body">Excellent work — you've mastered all the concepts in this practice round. Try a new round to keep your skills sharp.</div></div>`;
+  }
+
+  document.getElementById('pracReportContent').innerHTML = html;
+}
+
+function resetPractice() {
+  document.getElementById('practiceIntro').classList.remove('hidden');
+  document.getElementById('practiceArea').classList.add('hidden');
+  showTab('practice');
+}
+
+// Init
+showTab('report');
+</script>
+</body>
+</html>
